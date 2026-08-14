@@ -1,0 +1,115 @@
+from graph import Graph, Zone, ZoneType, Connection
+
+
+class ParsingError(Exception):
+    """Custom exception for parsing errors."""
+    pass
+
+
+def build_zones(start: dict, end: dict, zone_list: list) -> dict[str, Zone]:
+    """Build the Zone object with the parsed data"""
+    graph_zones: dict[str, Zone] = {}
+    start_hub: Zone = Zone(
+        start['hub_id'],
+        start['coor_x'],
+        start['coor_y'],
+        ZoneType(start['zone_type']),
+        start['zone_color'],
+        start['max_drones'])
+    end_hub: Zone = Zone(
+        end['hub_id'],
+        end['coor_x'],
+        end['coor_y'],
+        ZoneType(end['zone_type']),
+        end['zone_color'],
+        end['max_drones'])
+    graph_zones[start['hub_id']] = start_hub
+    graph_zones[end['hub_id']] = end_hub
+
+    for zone in zone_list:
+        new_hub: Zone = Zone(
+            zone['hub_id'],
+            zone['coor_x'],
+            zone['coor_y'],
+            ZoneType(zone['zone_type']),
+            zone['zone_color'],
+            zone['max_drones'])
+        graph_zones[zone['hub_id']] = new_hub
+    return graph_zones
+
+def build_connections(connection_list: list) -> list[Connection]:
+    """Buils connection list from parsed data"""
+    graph_connections: list[Connection] = []
+    for connection in connection_list:
+        nodes_list: list = connection['connection_zones']
+        zoneA: str = nodes_list[0]
+        zoneB: str = nodes_list[1]
+        nodes: tuple[str, str] = zoneA, zoneB
+        max_link_capacity: int | None = connection['max_link_capacity']
+        new_connection: Connection = Connection(nodes, max_link_capacity)
+        graph_connections.append(new_connection)
+    return graph_connections
+
+
+def build_graph(simulation_data: dict) -> 'Graph':
+    """
+    Build the graphic using the simulation data
+    """
+    start_zone: str = simulation_data['start_hub']['hub_id']
+    end_zone: str = simulation_data['end_hub']['hub_id']
+    zones: dict[str, Zone] = build_zones(
+        simulation_data['start_hub'],
+        simulation_data['end_hub'],
+        simulation_data['zones']
+    )
+    connections: list[Connection] = build_connections(simulation_data['connections'])
+    the_graph: Graph = Graph(start_zone, end_zone, zones, connections)
+
+    return the_graph
+
+
+def parse_map(file_path: str) -> dict[str, list[str]]:
+    """
+    Parse the data in the file map and return
+    temporal dictionary to save the data and check
+    """
+    try:
+        with open(file_path, mode="r", encoding="utf-8") as file:
+            content = file.readlines()
+    except FileNotFoundError as e:
+        raise ParsingError("Map file not found: "
+                           f"{file_path}: {e}")
+    except PermissionError as e:
+        raise ParsingError("Permission error trying to open: "
+                           f"{file_path}: {e}")
+
+    except IsADirectoryError as e:
+        raise ParsingError(f"{file_path} is a directory: {e}")
+
+    except OSError as e:
+        raise ParsingError("OS error opening config file "
+                           f"'{file_path}': {e}")
+    simulation_data: dict[str, int | list] = {}
+    simulation_zones: list[dict] = []
+    simulation_connections: list[dict] = []
+    simulation_data['zones'] = simulation_zones
+    simulation_data['connections'] = simulation_connections
+    for line in content:
+        c_index = line.find('#')
+        if c_index != -1:
+            line = line[:c_index]
+        data_in_line: list[str] = line.split(':')
+        from .validate_format import validate_data, DataType
+        if data_in_line[0] in DataType:
+            validate_data(data_in_line, simulation_data)
+        else:
+            if data_in_line[0] == '\n' or not data_in_line[0]:
+                continue
+            else:
+                raise ParsingError(
+                    f"{data_in_line[0]} is not a valid data type"
+                    )
+    from .validate_simulation import validate_simulation
+    validate_simulation(simulation_data)
+
+    return simulation_data

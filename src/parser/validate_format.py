@@ -7,6 +7,7 @@ from .basemodels import (
     NbDronesValidator
     )
 
+
 class MetadataType(str, Enum):
     ZONE = "zone"
     COLOR = "color"
@@ -68,7 +69,9 @@ def validate_hub(line: list) -> dict[str, str | int | dict]:
     temp_dict['hub_id'] = hub_data[0]
     temp_dict['coor_x'] = hub_data[1]
     temp_dict['coor_y'] = hub_data[2]
-
+    temp_dict['zone_type'] = 'normal'
+    temp_dict['zone_color'] = None
+    temp_dict['max_drones'] = 1
     if len(hub_data) > 3:
         hub_len = len(hub_data)
         if hub_data[3].startswith('[') and hub_data[hub_len - 1].endswith(']'):
@@ -79,7 +82,6 @@ def validate_hub(line: list) -> dict[str, str | int | dict]:
                                "in brackets [...]")
         if 'max_link_capacity' in hub_metadata:
             raise ParsingError("max_link_capacity is not a valid hub metadata")
-
         temp_dict['zone_type'] = hub_metadata.get('zone', 'normal')
         temp_dict['zone_color'] = hub_metadata.get('color', None)
         temp_dict['max_drones'] = hub_metadata.get('max_drones', '1')
@@ -101,6 +103,7 @@ def validate_hub(line: list) -> dict[str, str | int | dict]:
 def validate_connection(line: list) -> dict[str, str | int | None]:
     """check hub information and return dict with validated data"""
     temp_dict: dict[str, str | int | None] = {}
+    temp_dict['max_link_capacity'] = 1
     connection_data: list[str] = line[1].split()
     if len(connection_data) in (1, 2):
         if connection_data[0].count('-') == 1:

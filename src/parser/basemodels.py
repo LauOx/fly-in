@@ -3,16 +3,6 @@ import math
 from graph import ZoneType
 
 
-class StartHubValidator(BaseModel):
-    """Check and validate data for hubs given by map.txt"""
-    pass
-
-
-class EndHubValidator(BaseModel):
-    """Check and validate data for hubs given by map.txt"""
-    pass
-
-
 class HubValidator(BaseModel):
     """Check and validate data for hubs given by map.txt"""
     hub_type: str = Field(..., min_length=1)
@@ -25,15 +15,17 @@ class HubValidator(BaseModel):
 
     @model_validator(mode='after')
     def validate_zone_id(self) -> 'HubValidator':
+        """Validate that the hub_id does not contain dashes."""
         if '-' in self.hub_id:
             raise ValueError(
                                   "The connection syntax forbids dashes in "
                                   "zone names"
                                   )
         return self
-        
+
     @model_validator(mode='after')
     def validate_zone_type(self) -> 'HubValidator':
+        """Validate that the zone_type is valid if provided."""
         if self.zone_type and self.zone_type not in ZoneType:
             raise ValueError(
                 f"Zone type '{self.zone_type}' in '{self.hub_id}' is not valid"
@@ -42,6 +34,7 @@ class HubValidator(BaseModel):
 
     @model_validator(mode='after')
     def max_drones_limit(self) -> 'HubValidator':
+        """Set max_drones to infinite for start and end hubs."""
         from .validate_format import DataType
         if (
             self.hub_type == DataType.START_HUB
@@ -51,9 +44,8 @@ class HubValidator(BaseModel):
         return self
 
 
-
 class ConnectionValidator(BaseModel):
-    """Check and validate data for hubs given by map.txt"""
+    """Check and validate data for connections given by map.txt"""
     connection_name: str = Field(..., min_length=1)
     connection_zones: list[str] = Field(..., min_length=2, max_length=2)
     max_link_capacity: int | None = Field(default=None, ge=1)

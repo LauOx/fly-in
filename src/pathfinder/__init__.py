@@ -1,3 +1,3 @@
-from .pathfinder import find_path
+from .pathfinder import find_path, PathError
 
-__all__ = ["find_path"]
+__all__ = ["find_path", "PathError"]

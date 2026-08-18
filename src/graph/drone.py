@@ -4,7 +4,7 @@ class DroneError(Exception):
 
 
 class Drone:
-    """Represent the drone in the simulation"""
+    """Represent a drone moving through the graph of zones."""
     def __init__(
             self,
             name: str,

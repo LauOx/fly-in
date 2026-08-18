@@ -7,7 +7,7 @@ class ZoneError(Exception):
 
 
 class ZoneType(str, Enum):
-    """Zone type and their 'cost'"""
+    """Enumeration for different types of zones."""
     NORMAL = "normal"
     BLOCKED = "blocked"
     RESTRICTED = "restricted"
@@ -15,7 +15,7 @@ class ZoneType(str, Enum):
 
 
 class Zone:
-    """Represents a single node in the graph"""
+    """Represent a zone in the graph."""
     def __init__(
             self,
             name: str,

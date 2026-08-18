@@ -3,5 +3,5 @@ from .validate_simulation import SimulationValidationError
 
 __all__ = ["parse_map",
            "ParsingError",
-           "SimulationValidatiorError",
+           "SimulationValidationError",
            "build_graph"]

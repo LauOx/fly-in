@@ -14,5 +14,5 @@ class Connection:
             )
 
     def get_name(self) -> str:
-        """Get the name of the connection as 'A-B' for output"""
+        """Return the name of the connection in the format 'node1-node2'."""
         return self.nodes[0] + '-' + self.nodes[1]

@@ -8,7 +8,7 @@ class GraphError(Exception):
 
 
 class Graph:
-    """Represent the map where the zones and connections are"""
+    """Represent a graph of zones and connections."""
     def __init__(self,
                  start_zone: str,
                  end_zone: str,

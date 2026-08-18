@@ -1,10 +1,16 @@
 class SimulationValidationError(Exception):
-     """"""
-     pass
+    """Custom exception for simulation validation errors."""
+    pass
 
 
 def validate_zones_coor(zones_list: list[dict]) -> None:
-    """Check all zones coor and raise an error if a zone has duplicated coor"""
+    """
+    Validate that each zone has unique coordinates
+    Args:
+        zones_list (list[dict]): List of dictionaries containing zone data.
+    Raises:
+        SimulationValidationError: If any two zones have the same coordinates.
+    """
     coor_list: list[tuple] = []
     for zone in zones_list:
         x, y = zone['coor_x'], zone['coor_y']
@@ -18,7 +24,15 @@ def validate_zones_coor(zones_list: list[dict]) -> None:
 
 
 def validate_connection_names(connection_names: list) -> None:
-    """Validate connection names are not duplicated"""
+    """
+    Validate that connection names are unique,
+    considering bidirectional matches
+    Args:
+        connection_names (list): List of connection names.
+    Raises:
+        SimulationValidationError: If any two connections have the same names
+        (considering bidirectional matches).
+    """
     name_list: list[tuple] = []
     for name in connection_names:
         name_split = name.split('-')
@@ -35,9 +49,12 @@ def validate_connection_names(connection_names: list) -> None:
 
 
 def validate_simulation(simulation_data: dict) -> None:
-    """Validate simulation_data dict and
-    check everything is ready to start the simulation"""
-
+    """Validate the simulation data for zones and connections
+    Args:
+        simulation_data (dict): Dictionary containing parsed simulation data.
+    Raises:
+        SimulationValidationError: If any validation checks fail.
+    """
     if len(simulation_data.get('zones', [])) != 0:
         zones_names: list = [
             zone['hub_id'] for zone in simulation_data['zones']

@@ -1,9 +1,12 @@
+from typing import Any
+
+
 class SimulationValidationError(Exception):
     """Custom exception for simulation validation errors."""
     pass
 
 
-def validate_zones_coor(zones_list: list[dict]) -> None:
+def validate_zones_coor(zones_list: list[dict[str, Any]]) -> None:
     """
     Validate that each zone has unique coordinates
     Args:
@@ -11,19 +14,18 @@ def validate_zones_coor(zones_list: list[dict]) -> None:
     Raises:
         SimulationValidationError: If any two zones have the same coordinates.
     """
-    coor_list: list[tuple] = []
+    coor_list: list[tuple[Any, ...]] = []
     for zone in zones_list:
         x, y = zone['coor_x'], zone['coor_y']
-        coor_tuple = x, y
+        coor_tuple: tuple[Any, ...] = x, y
         coor_list.append(coor_tuple)
-
     if len(coor_list) != len(set(coor_list)):
         raise SimulationValidationError(
             "Each zone must have unique coordinates"
             )
 
 
-def validate_connection_names(connection_names: list) -> None:
+def validate_connection_names(connection_names: list[str]) -> None:
     """
     Validate that connection names are unique,
     considering bidirectional matches
@@ -33,11 +35,11 @@ def validate_connection_names(connection_names: list) -> None:
         SimulationValidationError: If any two connections have the same names
         (considering bidirectional matches).
     """
-    name_list: list[tuple] = []
+    name_list: list[tuple[Any, ...]] = []
     for name in connection_names:
-        name_split = name.split('-')
+        name_split: list[str] = name.split('-')
         zoneA, zoneB = name_split[0], name_split[1]
-        name_tuple = zoneA, zoneB
+        name_tuple: tuple[Any, ...] = zoneA, zoneB
         name_list.append(name_tuple)
     name_list_sorted = [tuple(sorted(t)) for t in name_list]
     if len(name_list_sorted) != len(set(name_list_sorted)):
@@ -48,15 +50,23 @@ def validate_connection_names(connection_names: list) -> None:
         )
 
 
-def validate_simulation(simulation_data: dict) -> None:
+def validate_simulation(simulation_data: dict[str, Any]) -> None:
     """Validate the simulation data for zones and connections
     Args:
         simulation_data (dict): Dictionary containing parsed simulation data.
     Raises:
         SimulationValidationError: If any validation checks fail.
     """
+    if 'start_hub' not in simulation_data.keys():
+        raise SimulationValidationError(
+            "'start_hub' was not found in hubs given"
+        )
+    if 'end_hub' not in simulation_data.keys():
+        raise SimulationValidationError(
+            "'end_hub' was not found in hubs given"
+        )
     if len(simulation_data.get('zones', [])) != 0:
-        zones_names: list = [
+        zones_names: list[str] = [
             zone['hub_id'] for zone in simulation_data['zones']
             ]
         zones_names.append(simulation_data['start_hub']['hub_id'])
@@ -70,7 +80,7 @@ def validate_simulation(simulation_data: dict) -> None:
             "Map does not contain any zones"
         )
     if simulation_data['start_hub'] and simulation_data['end_hub']:
-        coor_check: list[dict] = simulation_data['zones']
+        coor_check: list[dict[str, Any]] = simulation_data['zones']
         validate_zones_coor(coor_check)
     else:
         raise SimulationValidationError(
@@ -88,10 +98,10 @@ def validate_simulation(simulation_data: dict) -> None:
         )
     connection_zones: list[str] = []
     for zone in connection_names:
-        name: list = zone.split('-')
+        name: list[str] = zone.split('-')
         connection_zones.append(name[0])
         connection_zones.append(name[1])
-    zone_connection_set: set = set(
+    zone_connection_set: set[str] = set(
         zones_names).symmetric_difference(set(connection_zones)
                                           )
     if len(zone_connection_set) > 0:

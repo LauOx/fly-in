@@ -15,5 +15,5 @@ class Drone:
         self.current_location: str = current_location
         self.goal: str = goal
         self.next_zone: str | None = None
-        self.path: list[str] | None = None
+        self.path: list[str] = []
         self.turns_remining: int = 0

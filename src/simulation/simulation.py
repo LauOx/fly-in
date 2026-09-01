@@ -1,15 +1,16 @@
 from pathfinder import find_path
-from graph import Graph, Drone, ZoneType
+from graph import Graph, Drone, ZoneType, Connection
+from visualizer import print_formated_line, Controller
 
 
 class Simulation:
     """Represent the simulation of drones moving through a graph of zones."""
-    def __init__(self, the_graph: Graph, nb_drones: int) -> None:
+    def __init__(self, the_graph: Graph) -> None:
         self.graph: Graph = the_graph
         self.start: str = the_graph.start_zone
         self.end: str = the_graph.end_zone
         self.turns: int = 0
-        self.nb_drones: int = nb_drones
+        self.nb_drones: int = the_graph.nb_drones
         self.active_drones: list[Drone] = self.create_drones()
         self.drones_delivered: list[Drone] = []
 
@@ -20,13 +21,15 @@ class Simulation:
         for _ in range(self.nb_drones):
             ret_list.append(Drone(str(i), self.start, self.end))
             i += 1
+            self.graph.zones[self.start].occupation += 1
         return ret_list
 
-    def simulation_exe(self) -> None:
+    def simulation_exe(self, display_mode: str, gui: Controller) -> None:
         """
         Execute the simulation until all drones reach the goal hub
         and print the moves of each turn.
         """
+        self.graph.zones[self.start].occupation = self.graph.nb_drones
         while self.active_drones:
             self.turns += 1
             moves_in_turn: list[str] = []
@@ -34,8 +37,17 @@ class Simulation:
             for drone in self.active_drones:
                 if drone.turns_remining > 0:
                     drone.turns_remining -= 1
-                    drone.current_location = drone.next_zone
-                    drone.next_zone = None
+                    if drone.next_zone is not None:
+                        connection_obj: Connection = next(
+                            (
+                                c for c in self.graph.connections
+                                if c.get_name() == drone.current_location
+                            ), None
+                        )
+                        if connection_obj:
+                            connection_obj.occupation -= 1
+                        self.graph.zones[drone.next_zone].occupation += 1
+                        drone.current_location = drone.next_zone
                     moves_in_turn.append(
                         f"D{drone.name}-{drone.current_location}"
                         )
@@ -46,10 +58,11 @@ class Simulation:
                         drone.path = (
                             find_path(self.graph, self.start, self.end)
                         )
-                    drone.next_zone = (
-                        drone.path[drone.path.index(
+                    index_nz: int = drone.path.index(
                             drone.current_location
-                            ) + 1]
+                    ) + 1
+                    drone.next_zone = (
+                        drone.path[index_nz]
                         )
                     count_in_zone: int = sum(
                         1 for d in self.active_drones
@@ -75,10 +88,25 @@ class Simulation:
                                         drone.next_zone
                                         )
                                     )
+                            connection_obj: Connection | None = next(
+                                (
+                                    c for c in self.graph.connections
+                                    if c.get_name() == connection
+                                    ), None
+                                    )
+                            self.graph.zones[drone.current_location].occupation -= 1
+                            if connection_obj:
+                                connection_obj.occupation += 1
                             drone.current_location = connection
                             moves_in_turn.append(f"D{drone.name}-{connection}")
                         else:
-                            drone.current_location = drone.next_zone
+                            if drone.current_location == "loop_b":
+                                print(f"{drone.name} dejando {drone.current_location}")
+                                print(f"drones en la zona: {self.graph.zones[drone.current_location].occupation}")
+                            if drone.next_zone is not None:
+                                self.graph.zones[drone.current_location].occupation -= 1
+                                self.graph.zones[drone.next_zone].occupation += 1
+                                drone.current_location = drone.next_zone
                             drone.next_zone = None
                             moves_in_turn.append(
                                 f"D{drone.name}-{drone.current_location}"
@@ -86,7 +114,16 @@ class Simulation:
                             if drone.current_location == self.end:
                                 arrived_this_turn.append(drone)
             line_to_print = " ".join(moves_in_turn)
-            print(line_to_print)
+            if display_mode == 'terminal':
+                print_formated_line(line_to_print, self.turns, self.graph)
+            elif display_mode == 'gui':
+                gui.update_turn(line_to_print)
+            else:
+                print(line_to_print)
+                
             for drone in arrived_this_turn:
                 self.active_drones.remove(drone)
                 self.drones_delivered.append(drone)
+
+        if gui:
+            gui.keep_open()

@@ -29,11 +29,12 @@ class Zone:
             ZoneType.NORMAL if zone_type is None else zone_type
         )
         self.color: str | None = color
-        self.capacity: int | float = 1 if capacity is None else capacity
+        self.capacity: int = 1 if capacity is None else capacity
         self.is_accessible: bool = (
             False if self.zone_type == ZoneType.BLOCKED else True
             )
         self.cost: int | None = self.zoneCost()
+        self.occupation: int = 0
 
     def zoneCost(self) -> int | None:
         """Get the node 'cost' depending on the self.type"""

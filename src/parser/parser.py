@@ -1,4 +1,5 @@
 from graph import Graph, Zone, ZoneType, Connection
+from typing import Any
 
 
 class ParsingError(Exception):
@@ -6,7 +7,10 @@ class ParsingError(Exception):
     pass
 
 
-def build_zones(start: dict, end: dict, zone_list: list) -> dict[str, Zone]:
+def build_zones(
+        start: dict[str, Any],
+        end: dict[str, Any],
+        zone_list: list[dict[str, Any]]) -> dict[str, Zone]:
     """Builds a dictionary of zones from parsed data
     Args:
         start (dict): Dictionary containing start hub data.
@@ -44,7 +48,9 @@ def build_zones(start: dict, end: dict, zone_list: list) -> dict[str, Zone]:
     return graph_zones
 
 
-def build_connections(connection_list: list) -> list[Connection]:
+def build_connections(
+        connection_list: list[dict[str, Any]]
+        ) -> list[Connection]:
     """Builds a list of connections from parsed data
     Args:
         connection_list (list): List of dictionaries
@@ -54,7 +60,7 @@ def build_connections(connection_list: list) -> list[Connection]:
     """
     graph_connections: list[Connection] = []
     for connection in connection_list:
-        nodes_list: list = connection['connection_zones']
+        nodes_list: list[str] = connection['connection_zones']
         zoneA: str = nodes_list[0]
         zoneB: str = nodes_list[1]
         nodes: tuple[str, str] = zoneA, zoneB
@@ -64,7 +70,7 @@ def build_connections(connection_list: list) -> list[Connection]:
     return graph_connections
 
 
-def build_graph(simulation_data: dict) -> 'Graph':
+def build_graph(simulation_data: dict[str, Any]) -> 'Graph':
     """Builds a Graph object from parsed simulation data
     Args:
         simulation_data (dict): Dictionary containing parsed simulation data.
@@ -81,12 +87,13 @@ def build_graph(simulation_data: dict) -> 'Graph':
     connections: list[Connection] = (
         build_connections(simulation_data['connections'])
     )
-    the_graph: Graph = Graph(start_zone, end_zone, zones, connections)
+    nb_drones: int = simulation_data['nb_drones']
+    the_graph: Graph = Graph(start_zone, end_zone, zones, connections, nb_drones)
 
     return the_graph
 
 
-def parse_map(file_path: str) -> dict[str, list[str]]:
+def parse_map(file_path: str) -> dict[str, Any]:
     """Parse the map file and return a dictionary of simulation data
     Args:
         file_path (str): Path to the map file.
@@ -111,9 +118,9 @@ def parse_map(file_path: str) -> dict[str, list[str]]:
     except OSError as e:
         raise ParsingError("OS error opening config file "
                            f"'{file_path}': {e}")
-    simulation_data: dict[str, int | list] = {}
-    simulation_zones: list[dict] = []
-    simulation_connections: list[dict] = []
+    simulation_data: dict[str, Any] = {}
+    simulation_zones: list[dict[str, Any]] = []
+    simulation_connections: list[dict[str, Any]] = []
     simulation_data['zones'] = simulation_zones
     simulation_data['connections'] = simulation_connections
     for line in content:

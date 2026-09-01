@@ -13,12 +13,14 @@ class Graph:
                  start_zone: str,
                  end_zone: str,
                  zones: dict[str, Zone],
-                 connections: list[Connection]
+                 connections: list[Connection],
+                 nb_drones: int
                  ) -> None:
         self.start_zone: str = start_zone
         self.end_zone: str = end_zone
         self.zones: dict[str, Zone] = zones
         self.connections: list[Connection] = connections
+        self.nb_drones: int = nb_drones
         self.adjacency: dict[str, list[str]] = self.get_adjacency()
 
     def get_adjacency(self) -> dict[str, list[str]]:

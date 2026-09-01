@@ -1,6 +1,7 @@
 import math
 from graph import Graph, ZoneType
 import heapq
+from typing import Any
 
 
 class PathError(Exception):
@@ -50,7 +51,10 @@ def find_path(the_graph: "Graph", start: str, end: str) -> list[str]:
             adj_zone = the_graph.zones[adjacent]
             if adj_zone.zone_type == ZoneType.BLOCKED:
                 continue
-            candidate_distance = current_distance + adj_zone.cost
+            adj_zone_cost: Any = (
+                0 if adj_zone.cost is None else adj_zone.cost
+            )
+            candidate_distance = current_distance + adj_zone_cost
             priority_to_adjacent = priority_count[current_zone] + (
                 1 if adj_zone.zone_type == ZoneType.PRIORITY else 0
             )

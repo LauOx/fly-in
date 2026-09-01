@@ -12,6 +12,7 @@ class Connection:
         self.max_link_capacity: int = (
             1 if max_link_capacity is None else max_link_capacity
             )
+        self.occupation: int = 0
 
     def get_name(self) -> str:
         """Return the name of the connection in the format 'node1-node2'."""

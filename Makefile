@@ -1,96 +1,60 @@
-# Configuration
-#--------------
-PYTHON := python3
-VENV := .venv
+PYTHON = $(VENV)/bin/python3
+VENV ?= .venv
+MAIN ?= src/main.py
+ARGS ?=
 
-PY := $(VENV)/bin/python
-PIP := $(VENV)/bin/pip
+# List of maps by level
+## Easy
+MAP ?= maps/easy/01_linear_path.txt
+# MAP ?= maps/easy/02_simple_fork.txt
+# MAP ?= maps/easy/03_basic_capacity.txt
+## Medium
+# MAP ?= maps/medium/01_dead_end_trap.txt
+# MAP ?= maps/medium/02_circular_loop.txt
+# MAP ?= maps/medium/03_priority_puzzle.txt
+## Hard
+# MAP ?= maps/hard/01_maze_nightmare.txt
+# MAP ?= maps/hard/02_capacity_hell.txt
+# MAP ?= maps/hard/03_ultimate_challenge.txt
+## Challenger
+# MAP ?= maps/challenger/01_the_impossible_dream.txt
 
-MAIN := main.py
-REQ := requirements.txt
-INSTALL_STAMP := $(VENV)/.installed
+export PATH := $(VENV)/bin:$(PATH)
 
-# The user must provide the map like this:
-# make run MAP=maps/easy/map.txt
-MAP ?= 
+.PHONY: install run debug clean lint lint-strict check-venv
 
-MYPY_FLAGS := --warn-return-any \
-			  --warn-unused-ignores \
-			  --ignore-missing-imports \
-			  --disallow-untyped-defs \
-			  --check-untyped-defs
+# Checks venv
+check-venv:
+	@test -d $(VENV) || (echo "Error: Virtual environment '$(VENV)' does not exist. Run 'make install' first." && exit 1)
 
+install:
+	python3 -m venv $(VENV)
+	$(VENV)/bin/pip install --upgrade pip
+	$(VENV)/bin/pip install -r requirements.txt
 
-# Main Rules
-#-----------
-all: install lint
+# Adds 'check-venv' before run command
+run: check-venv
+	$(PYTHON) $(MAIN) $(MAP) $(ARGS)
 
-install: $(INSTALL_STAMP)
+run-cli: check-venv
+	$(PYTHON) $(MAIN) $(MAP) --display terminal $(ARGS)
 
-run: install check-map
-	$(PY) $(MAIN) "$(MAP)"
+run-gui: check-venv
+	$(PYTHON) $(MAIN) $(MAP) --display gui $(ARGS)
 
-debug: install check-map
-	$(PY) -m pdb $(MAIN) "$(MAP)"
+debug: check-venv
+	$(PYTHON) -m pdb $(MAIN) $(MAP)
 
-visual: install check-map
-	$(PY) $(MAIN) --visual "$(MAP)"
+lint: check-venv
+	flake8 . --exclude=.venv,venv,env,__pycache__,.git
+	mypy . --explicit-package-bases --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs --exclude=.venv,venv,env,__pycache__,.git
 
-#Environment and dependencies
-#----------------------------
-$(PY):
-	$(PYTHON) -m venv $(VENV)
+lint-strict: check-venv
+	flake8 . --exclude=.venv,venv,env,__pycache__,.git
+	mypy . --strict
 
-$(INSTALL_STAMP): $(PY) $(REQ)
-	$(PIP) install --upgrade pip
-	$(PIP) install -r $(REQ)
-	@touch $(INSTALL_STAMP)
-
-#Validation
-#----------
-check-map:
-	@if [ -z "$(MAP)" ]; then \
-		echo "Error: a map is required."; \
-		echo "Usage: make run MAP=maps/example.txt"; \
-		exit 1; \
-	fi
-	@if [ ! -f "$(MAP)" ]; then \
-		echo "Error: map file '$(MAP)' does not exist."; \
-		exit 1; \
-	fi
-
-#Code quality
-#------------
-lint: install
-	$(PY) -m flake8 . --exclude=$(VENV)
-	$(PY) -m mypy . $(MYPY_FLAGS) --exclude $(VENV)
-
-lint-strict: install
-	$(PY) -m flake8 . --exclude=$(VENV)
-	$(PY) -m mypy . --strict $(MYPY_FLAGS) --exclude $(VENV)
-
-#Cleaning
-#--------
 clean:
 	rm -rf $(VENV)
-	rm -rf .mypy_cache
-	rm -rf .pytest_cache
 	find . -type d -name "__pycache__" -exec rm -rf {} +
-	find . -type f -name "*.pyc" -delete
-
-re: clean install
-
-#Help
-#----
-help:
-	@echo "make install                     -> Create venv and install dependencies"
-	@echo "make run MAP=<path>              -> Run program with a map"
-	@echo "make visual MAP=<path>           -> Run program in visual mode"
-	@echo "make debug MAP=<path>            -> Run program with pdb"
-	@echo "make lint                        -> Run flake8 and mypy"
-	@echo "make lint-strict                 -> Run flake8 and strict mypy"
-	@echo "make clean                       -> Remove venv and cache files"
-	@echo "make re                          -> Clean and reinstall dependencies"
-
-.PHONY: all install run debug visual check-map \
-		lint lint-strict clean re help
+	find . -type f -name "*.py[co]" -delete
+	rm -rf .mypy_cache .pytest_cache .ruff_cache build dist *.egg-info

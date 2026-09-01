@@ -6,6 +6,7 @@ from .basemodels import (
     ConnectionValidator,
     NbDronesValidator
     )
+from typing import Any
 
 
 class MetadataType(str, Enum):
@@ -24,28 +25,29 @@ class DataType(str, Enum):
     CONNECTION = "connection"
 
 
-def validate_nb_drones(line: list) -> int:
+def validate_nb_drones(line: list[str]) -> int:
     """Check if nb_drones data is correct"""
     try:
-        drones_dict: dict[str, str] = {}
-        drones_dict[line[0]] = line[1]
-        drones: NbDronesValidator = NbDronesValidator(**drones_dict)
+        value: Any = line[1]
+        drones: NbDronesValidator = NbDronesValidator(nb_drones=value)
         return drones.nb_drones
     except ValidationError as e:
-        raise ParsingError(f"Invalid nb_drones value: {e}")
+        error_msg = e.errors()[0]["msg"]
+        raise ParsingError(f"Invalid nb_drones value: {error_msg}")
 
 
-def parse_metadata(list_metadata: list) -> dict[str, str]:
+def parse_metadata(list_metadata: list[str]) -> dict[str, str]:
     """Parse metadata in brackets"""
     metadata: dict[str, str] = {}
     for data in list_metadata:
-        separate_data: list = data.split('=')
+        separate_data: list[str] = data.split('=')
         if len(separate_data) != 2:
             raise ParsingError("Invalid metadata format")
+        key: str
         if separate_data[0].startswith('['):
             key = separate_data[0][1:]
         else:
-            key: str = separate_data[0]
+            key = separate_data[0]
         if key in MetadataType:
             if separate_data[1].endswith(']'):
                 value = separate_data[1][:-1]
@@ -59,11 +61,11 @@ def parse_metadata(list_metadata: list) -> dict[str, str]:
     return metadata
 
 
-def validate_hub(line: list) -> dict[str, str | int | dict]:
+def validate_hub(line: list[str]) -> dict[str, Any]:
     """check hub information and return dict with validated data"""
-    temp_dict: dict[str, str] = {}
+    temp_dict: dict[str, Any] = {}
     temp_dict['hub_type'] = line[0]
-    hub_data: list = line[1].split()
+    hub_data: list[str] = line[1].split()
     if len(hub_data) < 3:
         raise ParsingError("Insufficient data to create a hub")
     temp_dict['hub_id'] = hub_data[0]
@@ -87,7 +89,7 @@ def validate_hub(line: list) -> dict[str, str | int | dict]:
         temp_dict['max_drones'] = hub_metadata.get('max_drones', '1')
     try:
         hub: HubValidator = HubValidator(**temp_dict)
-        hub_dict: dict[str, str | None] = {
+        hub_dict: dict[str, Any] = {
             'hub_id': hub.hub_id,
             'coor_x': hub.coor_x,
             'coor_y': hub.coor_y,
@@ -97,12 +99,15 @@ def validate_hub(line: list) -> dict[str, str | int | dict]:
         }
         return hub_dict
     except ValidationError as e:
-        raise ParsingError(f"An error ocurred while parsing a hub: {e}")
+        error_msg = e.errors()[0]["msg"]
+        raise ParsingError(
+            f"An error ocurred while parsing a hub: {error_msg}"
+            )
 
 
-def validate_connection(line: list) -> dict[str, str | int | None]:
+def validate_connection(line: list[str]) -> dict[str, Any]:
     """check hub information and return dict with validated data"""
-    temp_dict: dict[str, str | int | None] = {}
+    temp_dict: dict[str, Any] = {}
     temp_dict['max_link_capacity'] = 1
     connection_data: list[str] = line[1].split()
     if len(connection_data) in (1, 2):
@@ -141,25 +146,29 @@ def validate_connection(line: list) -> dict[str, str | int | None]:
                            "'connection: zoneA-ZoneB [metadata=x]'")
     try:
         connection: ConnectionValidator = ConnectionValidator(**temp_dict)
-        connection_dict: dict[str, str | int | None] = {
+        connection_dict: dict[str, Any] = {
             'connection_name': connection.connection_name,
             'connection_zones': connection.connection_zones,
             'max_link_capacity': connection.max_link_capacity
         }
         return connection_dict
     except ValidationError as e:
-        raise ParsingError(f"An error ocurred while parsing a connection: {e}")
+        error_msg = e.errors()[0]["msg"]
+        raise ParsingError(
+            f"An error ocurred while parsing a connection: {error_msg}"
+            )
 
 
-def validate_data(line: list, simulation_data: dict[str, int | list]) -> None:
+def validate_data(line: list[str], simulation_data: dict[str, Any]) -> None:
     """validate data according to type"""
+    key: str
     if line[0] == DataType.NB_DRONES:
         value: int = validate_nb_drones(line)
-        key: str = line[0]
+        key = line[0]
         simulation_data[key] = value
     elif line[0] == DataType.START_HUB:
-        key: str = line[0]
-        start_hub: dict[str, str | int | None] = validate_hub(line)
+        key = line[0]
+        start_hub: dict[str, Any] = validate_hub(line)
         if 'start_hub' not in simulation_data:
             simulation_data[key] = start_hub
         else:
@@ -167,8 +176,8 @@ def validate_data(line: list, simulation_data: dict[str, int | list]) -> None:
                 "Invalid input: More than one start zone provided."
                 )
     elif line[0] == DataType.END_HUB:
-        key: str = line[0]
-        end_hub: dict[str, str | int | None] = validate_hub(line)
+        key = line[0]
+        end_hub: dict[str, Any] = validate_hub(line)
         if 'end_hub' not in simulation_data:
             simulation_data[key] = end_hub
         else:
@@ -176,10 +185,10 @@ def validate_data(line: list, simulation_data: dict[str, int | list]) -> None:
                 "Invalid input: More than one end zone provided."
                 )
     elif line[0] == DataType.HUB:
-        hub: dict[str, str | int | None] = validate_hub(line)
+        hub: dict[str, Any] = validate_hub(line)
         simulation_data['zones'].append(hub)
     elif line[0] == DataType.CONNECTION:
-        connection: dict[str, str | int | None] = (
+        connection: dict[str, Any] = (
             validate_connection(line)
             )
         simulation_data['connections'].append(connection)

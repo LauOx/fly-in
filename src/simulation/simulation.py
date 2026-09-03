@@ -1,5 +1,5 @@
 from pathfinder import find_path
-from graph import Graph, Drone, ZoneType, Connection
+from graph import Graph, Drone, Zone, ZoneType, Connection
 from visualizer import print_formated_line, Controller
 
 
@@ -80,6 +80,12 @@ class Simulation:
                         next_zone_type: str = (
                             self.graph.zones[drone.next_zone].zone_type
                         )
+                        current_zone: Zone = (
+                            self.graph.zones[drone.current_location]
+                            )
+                        next_zone: Zone = (
+                            self.graph.zones[drone.next_zone]
+                        )
                         if next_zone_type == ZoneType.RESTRICTED:
                             drone.turns_remining = 1
                             connection: str = (
@@ -94,18 +100,15 @@ class Simulation:
                                     if c.get_name() == connection
                                     ), None
                                     )
-                            self.graph.zones[drone.current_location].occupation -= 1
+                            current_zone.occupation -= 1
                             if connection_obj:
                                 connection_obj.occupation += 1
                             drone.current_location = connection
                             moves_in_turn.append(f"D{drone.name}-{connection}")
                         else:
-                            if drone.current_location == "loop_b":
-                                print(f"{drone.name} dejando {drone.current_location}")
-                                print(f"drones en la zona: {self.graph.zones[drone.current_location].occupation}")
                             if drone.next_zone is not None:
-                                self.graph.zones[drone.current_location].occupation -= 1
-                                self.graph.zones[drone.next_zone].occupation += 1
+                                current_zone.occupation -= 1
+                                next_zone.occupation += 1
                                 drone.current_location = drone.next_zone
                             drone.next_zone = None
                             moves_in_turn.append(
@@ -120,10 +123,19 @@ class Simulation:
                 gui.update_turn(line_to_print)
             else:
                 print(line_to_print)
+                # if display_mode == 'capacity-info':
+                #     print(f"Turn {self.turns}:")
+                #     if drone.current_location in self.graph.zones:
+                #         zone: Zone = self.graph.zones[drone.current_location]
+                #         print(f"Zone {zone.name} [{zone.occupation}/{zone.capacity}]")
+                #     elif drone.current_location in self.graph.connections:
+                #         connection: Connection = (
+                #             self.graph.connections[drone.current_location]
+                #         )
+                #         print(f"Connection {connection.get_name()} [{connection.occupation}/{connection.capacity}]")
                 
             for drone in arrived_this_turn:
                 self.active_drones.remove(drone)
                 self.drones_delivered.append(drone)
-
         if gui:
             gui.keep_open()

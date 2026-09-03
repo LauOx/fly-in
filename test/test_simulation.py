@@ -1,22 +1,12 @@
-import sys
 from pathlib import Path
-
-# Añades la raíz del proyecto (fly-in)
-sys.path.append(str(Path(__file__).resolve().parent.parent))
-# Añades también la carpeta src
-sys.path.append(str(Path(__file__).resolve().parent.parent / "src"))
-
-# Ahora funcionan ambas formas de importar
 import math
 from typing import Any
 import pytest
-from src.parser.validate_simulation import (
-    validate_zones_coor,
-    validate_connection_names,
-    SimulationValidationError
-)
-from src.graph.zone import Zone, ZoneType
-from src.graph.connection import Connection
+import sys
+
+sys.path.append(str(Path(__file__).resolve().parent.parent))
+sys.path.append(str(Path(__file__).resolve().parent.parent / "src"))
+
 
 start_hub: dict[str, Any] = {
     'hub_id': 'start',
@@ -28,7 +18,7 @@ start_hub: dict[str, Any] = {
 
 waypoint1: dict[str, Any] = {
     'hub_id': 'waypoint1',
-    'coor_x': 0, 'coor_y': 0, # duplicated coordinate
+    'coor_x': 0, 'coor_y': 0,
     'zone_type': 'normal',
     'zone_color': 'blue',
     'max_drones': 1
@@ -78,6 +68,7 @@ connections: list[dict[str, Any]] = [
 
 def test_zone_creation() -> None:
     """Verify that a node is created with the correct atributes"""
+    from src.graph.zone import Zone, ZoneType
     zone = Zone(
         "start_zone",
         10,
@@ -95,22 +86,33 @@ def test_zone_creation() -> None:
 def test_connection_creation() -> None:
     """Verify that a connection atributes save the
     correct information."""
+    from src.graph.connection import Connection
     nodes_tuple: tuple[str, str] = ('start_zone', 'end_zone')
     conn = Connection(
-        nodes_tuple,
-        2
+        nodes_tuple, 2
     )
     assert conn.max_link_capacity == 2
     assert "start_zone" in conn.nodes
 
 
 def test_coor_values() -> None:
+    """Verify that the coordinates of the zones are valid"""
+    from src.parser.validate_simulation import (
+        validate_zones_coor,
+        SimulationValidationError
+        )
     with pytest.raises(SimulationValidationError):
         validate_zones_coor(zone_list)
 
 
 def test_coor_names() -> None:
-    name_list:list[str] = name for name in connections.
+    """Verify that the names of the connections are valid"""
+    from src.parser.validate_simulation import (
+        validate_zones_coor,
+        validate_connection_names,
+        SimulationValidationError
+        )
+    name_list: list[str] = [name for name in connections]
     with pytest.raises(SimulationValidationError):
-        validate_connection_names(connection_names: list[str])
+        validate_connection_names(name_list)
         validate_zones_coor(zone_list)

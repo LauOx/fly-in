@@ -109,7 +109,18 @@ All movements that occur in the same turn are collected and printed as a single 
 
 ## Visual Representation
 
-Not yet implemented. The simulation currently outputs plain-text, turn-by-turn movement logs to the terminal, matching the format required by the subject. Colored terminal output is planned as a future improvement to visually distinguish zone types and drone states.
+In addition to the plain-text, turn-by-turn movement logs printed to the terminal (matching the format required by the subject), a graphical interface built with **pygame** is provided.
+
+Pygame was a library I had no prior experience with and didn't have time to fully study on my own, unlike the rest of the project. I used AI assistance to get the basics working (setting up the screen and surfaces); from that starting point, the overall design and logic of the interface were implemented based on my own understanding. There are likely more optimized or idiomatic ways to structure this with pygame.
+
+The graphical interface is organized into four panels:
+
+- **Graph view**: displays the drawn graph, with each zone shown in its color (if any), a green circle marking zones that are "active" during the current turn (i.e. receiving drones), and each zone's name, cost, and drone occupancy/capacity.
+- **Path panel**: shows the path computed by Dijkstra's algorithm, zone by zone, from start to destination.
+- **General info panel**: displays simulation-wide data — number of drones, number of zones, number of restricted zones — updated live with the count of active and delivered drones.
+- **Turn panel**: lists the movements made during the current turn and keeps track of the total number of turns elapsed.
+
+The application closes directly from the pygame window.
 
 ## Resources
 
@@ -125,6 +136,7 @@ AI assistance (Claude) was used throughout this project as a tutor rather than a
 - Debugging logic errors in the parser (metadata extraction, bracket handling, pydantic validator syntax) and in the simulation loop (mutating a list while iterating over it, turn-counting off-by-one errors for restricted zone transit, condition ordering when checking zone capacity before committing a drone to a multi-turn move).
 - Walking through Dijkstra's algorithm conceptually (priority queues, distance relaxation, path reconstruction via predecessors) before implementation, and designing the tie-breaking rule for `priority` zones.
 - Reviewing and testing edge cases (disconnected maps, duplicate coordinates/names, unreachable zones) against custom test maps.
+- Setting up the initial pygame basics (screen initialization and surface handling) for the graphical interface, since pygame was a library with no prior experience and no time to study in depth. Once that foundation was in place, the panel layout, data display logic, and overall interface behavior were implemented independently.
 
 All code was written, typed, and debugged by the author; AI-generated explanations were used to build understanding, not copy-pasted as a solution.
 

@@ -7,7 +7,8 @@ from simulation import Simulation
 from typing import Any
 from visualizer import print_simulation_info, Controller
 import argparse
-import pygame
+import os
+os.environ["PYGAME_HIDE_SUPPORT_PROMPT"] = "1"
 
 
 def parse_args() -> argparse.Namespace:
@@ -15,13 +16,10 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Fly-in Drone Routing Simulation"
         )
-    # Argumento obligatorio: el archivo del mapa
     parser.add_argument("map_file", type=str, help="Map path")
-
-    # Flag opcional para la visualización
     parser.add_argument(
         "--display",
-        choices=["none", "terminal", "gui"],
+        choices=["none", "terminal", "gui", "capacity-info"], # capacity info for live coding
         default="none",
         help="Visualization mode: none (by default), terminal, o gui"
     )
@@ -38,7 +36,10 @@ def fly_in() -> None:
         the_simulation: Simulation = Simulation(the_graph)
         if display_mode == 'terminal':
             print_simulation_info(simulation_dict["nb_drones"], the_graph)
-        gui: Controller = Controller(the_graph, the_simulation) if display_mode == "gui" else None
+        gui: Controller = (
+            Controller(the_graph, the_simulation)
+            if display_mode == "gui" else None
+        )
         the_simulation.simulation_exe(display_mode, gui)
     except ParsingError as e:
         print(f"ParsingError - {e}")

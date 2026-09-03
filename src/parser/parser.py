@@ -88,7 +88,9 @@ def build_graph(simulation_data: dict[str, Any]) -> 'Graph':
         build_connections(simulation_data['connections'])
     )
     nb_drones: int = simulation_data['nb_drones']
-    the_graph: Graph = Graph(start_zone, end_zone, zones, connections, nb_drones)
+    the_graph: Graph = Graph(
+        start_zone, end_zone, zones, connections, nb_drones
+        )
 
     return the_graph
 

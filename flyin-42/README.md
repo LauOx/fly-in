@@ -26,10 +26,14 @@ make install
 ### Running the simulation
 
 ```bash
+source .venv/bin/activate
+```
+
+```bash
 make run
 ```
 
-By default this runs the simulation against a map file (see the `maps/` directory for example maps of varying difficulty). Edit `main.py` or pass the map path as needed to run a different map.
+By default this runs the simulation against a map file (see the `maps/` directory for example maps of varying difficulty). Edit `Makefile` or pass the map path as needed to run a different map.
 
 ### Debugging
 

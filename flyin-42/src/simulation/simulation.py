@@ -24,7 +24,9 @@ class Simulation:
             self.graph.zones[self.start].occupation += 1
         return ret_list
 
-    def simulation_exe(self, display_mode: str, gui: Controller) -> None:
+    def simulation_exe(
+            self, display_mode: str, gui: Controller | None
+            ) -> None:
         """
         Execute the simulation until all drones reach the goal hub
         and print the moves of each turn.
@@ -38,7 +40,7 @@ class Simulation:
                 if drone.turns_remining > 0:
                     drone.turns_remining -= 1
                     if drone.next_zone is not None:
-                        connection_obj: Connection = next(
+                        connection_obj: Connection | None = next(
                             (
                                 c for c in self.graph.connections
                                 if c.get_name() == drone.current_location
@@ -94,7 +96,7 @@ class Simulation:
                                         drone.next_zone
                                         )
                                     )
-                            connection_obj: Connection | None = next(
+                            connection_obj = next(
                                 (
                                     c for c in self.graph.connections
                                     if c.get_name() == connection
@@ -119,21 +121,10 @@ class Simulation:
             line_to_print = " ".join(moves_in_turn)
             if display_mode == 'terminal':
                 print_formated_line(line_to_print, self.turns, self.graph)
-            elif display_mode == 'gui':
+            elif display_mode == 'gui' and gui:
                 gui.update_turn(line_to_print)
             else:
                 print(line_to_print)
-                # if display_mode == 'capacity-info':
-                #     print(f"Turn {self.turns}:")
-                #     if drone.current_location in self.graph.zones:
-                #         zone: Zone = self.graph.zones[drone.current_location]
-                #         print(f"Zone {zone.name} [{zone.occupation}/{zone.capacity}]")
-                #     elif drone.current_location in self.graph.connections:
-                #         connection: Connection = (
-                #             self.graph.connections[drone.current_location]
-                #         )
-                #         print(f"Connection {connection.get_name()} [{connection.occupation}/{connection.capacity}]")
-                
             for drone in arrived_this_turn:
                 self.active_drones.remove(drone)
                 self.drones_delivered.append(drone)

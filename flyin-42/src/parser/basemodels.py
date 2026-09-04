@@ -26,7 +26,10 @@ class HubValidator(BaseModel):
     @model_validator(mode='after')
     def validate_zone_type(self) -> 'HubValidator':
         """Validate that the zone_type is valid if provided."""
-        if self.zone_type and self.zone_type not in ZoneType:
+        if (
+            self.zone_type
+            and self.zone_type not in [item.value for item in ZoneType]
+        ):
             raise ValueError(
                 f"Zone type '{self.zone_type}' in '{self.hub_id}' is not valid"
             )

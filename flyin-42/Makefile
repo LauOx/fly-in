@@ -34,13 +34,13 @@ install:
 
 # Adds 'check-venv' before run command
 run: check-venv
-	PYGAME_HIDE_SUPPORT_PROMPT=1 $(PYTHON) $(MAIN) $(MAP) $(ARGS)
+	PYGAME_HIDE_SUPPORT_PROMPT=1	$(PYTHON) $(MAIN) $(MAP) $(ARGS)
 
 run-cli: check-venv
-	PYGAME_HIDE_SUPPORT_PROMPT=1 $(PYTHON) $(MAIN) $(MAP) --display terminal $(ARGS)
+	PYGAME_HIDE_SUPPORT_PROMPT=1	$(PYTHON) $(MAIN) $(MAP) --display terminal $(ARGS)
 
 run-gui: check-venv
-	PYGAME_HIDE_SUPPORT_PROMPT=1 $(PYTHON) $(MAIN) $(MAP) --display gui $(ARGS)
+	PYGAME_HIDE_SUPPORT_PROMPT=1	$(PYTHON) $(MAIN) $(MAP) --display gui $(ARGS)
 
 debug: check-venv
 	$(PYTHON) -m pdb $(MAIN) $(MAP)

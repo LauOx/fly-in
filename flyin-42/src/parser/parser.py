@@ -131,7 +131,7 @@ def parse_map(file_path: str) -> dict[str, Any]:
             line = line[:c_index]
         data_in_line: list[str] = line.split(':')
         from .validate_format import validate_data, DataType
-        if data_in_line[0] in DataType:
+        if data_in_line[0] in [item.value for item in DataType]:
             validate_data(data_in_line, simulation_data)
         else:
             if data_in_line[0] == '\n' or not data_in_line[0]:

@@ -48,7 +48,7 @@ def parse_metadata(list_metadata: list[str]) -> dict[str, str]:
             key = separate_data[0][1:]
         else:
             key = separate_data[0]
-        if key in MetadataType:
+        if key in [item.value for item in MetadataType]:
             if separate_data[1].endswith(']'):
                 value = separate_data[1][:-1]
             else:

@@ -41,17 +41,14 @@ class Controller:
         self.height = height
         self.screen = pygame.display.set_mode((self.width, self.height))
         pygame.display.set_caption("Visualizador de Drones y Grafo")
-
         self.clock = pygame.time.Clock()
         self.is_running: bool = True
         self.graph = the_graph
         self.simulation: Simulation = the_simulation
-
         self.graph_visualizer: GraphVisualizer = GraphVisualizer(self.graph)
-        self.path_visualizer = PathVisualizer(self.graph)
-        self.data_visualizer = DataVisualizer(self.graph)
-        self.turn_visualizer = TurnVisualizer(self.graph)
-
+        self.path_visualizer: PathVisualizer = PathVisualizer(self.graph)
+        self.data_visualizer: DataVisualizer = DataVisualizer(self.graph)
+        self.turn_visualizer: TurnVisualizer = TurnVisualizer(self.graph)
         self.panels = self.create_panels()
 
     def create_panels(self) -> list[Panel]:
@@ -103,7 +100,6 @@ class Controller:
             if panel.content and hasattr(panel.content, "update"):
                 panel.content.update(turn_line)
         self.render()
-
         pygame.time.wait(delay_ms)
 
     def render(self) -> None:
@@ -141,11 +137,11 @@ class Controller:
         sys.exit()
 
 
-def gui_run(the_graph: Graph, the_simulation: Any) -> None:
-    """Runs the gui visualizer"""
-    app = Controller(
-        1500,
-        800,
-        the_graph,
-        the_simulation)
-    app.run()
+# def gui_run(the_graph: Graph, the_simulation: Any) -> None:
+#     """Runs the gui visualizer"""
+#     app = Controller(
+#         1500,
+#         800,
+#         the_graph,
+#         the_simulation)
+#     app.run()

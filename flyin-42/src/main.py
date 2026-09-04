@@ -19,7 +19,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("map_file", type=str, help="Map path")
     parser.add_argument(
         "--display",
-        choices=["none", "terminal", "gui", "capacity-info"], # capacity info for live coding
+        choices=["none", "terminal", "gui"],
         default="none",
         help="Visualization mode: none (by default), terminal, o gui"
     )
@@ -27,7 +27,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def fly_in() -> None:
-    args: list[str] = parse_args()
+    """Run the program and catches errors"""
+    args: argparse.Namespace = parse_args()
     the_map: str = args.map_file
     display_mode: str = args.display
     try:
@@ -36,7 +37,7 @@ def fly_in() -> None:
         the_simulation: Simulation = Simulation(the_graph)
         if display_mode == 'terminal':
             print_simulation_info(simulation_dict["nb_drones"], the_graph)
-        gui: Controller = (
+        gui: Controller | None = (
             Controller(the_graph, the_simulation)
             if display_mode == "gui" else None
         )

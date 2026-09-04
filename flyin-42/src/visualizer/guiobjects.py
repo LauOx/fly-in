@@ -56,7 +56,7 @@ class Panel:
         margin_height: int = self.height - self.padding
         pos_x: int = (self.width - margin_width) // 2
         pos_y: int = (self.height - margin_height) // 2
-        margin_pos_and_size: tuple[int, ...] = (
+        margin_pos_and_size: tuple[int, int, int, int] = (
             pos_x, pos_y, margin_width, margin_height
         )
         self.surface.fill(COLOR_BG)
@@ -82,12 +82,6 @@ class Visualizer():
     """Base class for visualizers"""
     pass
 
-    def draw(self) -> None:
-        pass
-
-    def update(self) -> None:
-        pass
-
 
 class PathVisualizer(Visualizer):
     """Represents the path in the GUI, showing the zones in the path"""
@@ -98,18 +92,23 @@ class PathVisualizer(Visualizer):
         self.info_to_print: list[str] = []
 
     def render_wrapped_path(
-            self, surface, path, font, color, padding
+            self,
+            surface: pygame.Surface,
+            path: list[str],
+            font: pygame.font.Font,
+            color: tuple[int, int, int],
+            padding: int
             ) -> None:
         """Render the path with wrapping if it exceeds the surface width"""
-        max_width = surface.get_width() - (padding * 2)
-        lines = []
-        current_line = []
+        max_width: int = surface.get_width() - (padding * 2)
+        lines: list[str] = []
+        current_line: list[str] = []
         for zone in path:
             if not current_line:
                 test_line = zone
             else:
                 test_line = " → ".join(current_line + [zone])
-            if font.size(test_line)[0] <= max_width:
+            if self.font.size(test_line)[0] <= max_width:
                 current_line.append(zone)
             else:
                 lines.append(" → ".join(current_line) + " →")
@@ -118,7 +117,7 @@ class PathVisualizer(Visualizer):
             lines.append(" → ".join(current_line))
         y = padding
         for line in lines:
-            txt_surface = font.render(line, True, color)
+            txt_surface = self.font.render(line, True, color)
             surface.blit(txt_surface, (padding, y))
             y += 25
 
@@ -147,7 +146,9 @@ class DataVisualizer(Visualizer):
         padding: int = 30
         y_pos = padding
         for info in self.info_to_print:
-            txt: pygame.Surface = self.font.render(info, True, COLOR_TEXT)
+            txt: pygame.surface.Surface = self.font.render(
+                info, True, COLOR_TEXT
+                )
             surface.blit(txt, (padding, y_pos))
             y_pos += 20
 
@@ -182,7 +183,9 @@ class TurnVisualizer(Visualizer):
         padding: int = 30
         y_pos = padding
         for info in self.info_to_print:
-            txt: pygame.Surface = self.font.render(info, True, COLOR_TEXT)
+            txt: pygame.surface.Surface = self.font.render(
+                info, True, COLOR_TEXT
+                )
             surface.blit(txt, (padding, y_pos))
             y_pos += 20
 
@@ -217,7 +220,7 @@ class GraphVisualizer(Visualizer):
         Returns a dictionary with the positions of
         each node(zone) in the graph.
         """
-        positions = {}
+        positions: dict[str, tuple[int, int]] = {}
         zones = list(self.graph.zones.keys())
         total = len(zones)
         center_x, center_y = width // 2, height // 2
@@ -255,14 +258,15 @@ class GraphVisualizer(Visualizer):
         """Draw the graph and drones on the received surface"""
         width = surface.get_width()
         height = surface.get_height()
-        pos = self._calculate_positions(width, height)
-        node_positions = self._calculate_positions(width, height)
+        node_positions: dict[str, tuple[int, int]] = (
+            self._calculate_positions(width, height)
+        )
         if not self.show_zone_info:
             omited_detalis: str = (
                 "There are too many zones in the graph. "
                 "The details will be omitted."
                 )
-            txt: pygame.Surface = (
+            txt: pygame.surface.Surface = (
                 self.font.render(omited_detalis, True, COLOR_TEXT)
             )
             surface.blit(txt, (30, height - 30))
@@ -275,10 +279,10 @@ class GraphVisualizer(Visualizer):
                         surface, COLOR_EDGE, start_pos, end_pos, 2
                         )
 
-        for zone_name, pos in node_positions.items():
+        for zone_name, position in node_positions.items():
             zone_obj: Zone = self.graph.zones[zone_name]
-            color_str: str = zone_obj.color
-            node_color: tuple[int, ...] = (
+            color_str: str | None = zone_obj.color
+            node_color: tuple[int, int, int] = (
                 Palette.get_rgb(color_str) if color_str else COLOR_NODE
             )
 
@@ -297,7 +301,7 @@ class GraphVisualizer(Visualizer):
                     f"[D {zone_obj.occupation}/"
                     f"{zone_obj.capacity}]"
                 )
-            pygame.draw.circle(surface, node_color, pos, 8)
+            pygame.draw.circle(surface, node_color, position, 8)
             z_type: str = TypeLetter[zone_obj.zone_type].value
             render_text: list[str] = [
                 f"[{zone_name.upper()}]-{z_type}",
@@ -307,10 +311,12 @@ class GraphVisualizer(Visualizer):
             if self.show_zone_info:
                 y_offset: int = 15
                 for r_line in render_text:
-                    txt: pygame.Surface = self.font.render(
+                    txt = self.font.render(
                         r_line, True, COLOR_TEXT
                         )
-                    surface.blit(txt, (pos[0] + 15, pos[1] - y_offset))
+                    surface.blit(
+                        txt, (position[0] + 15, position[1] - y_offset)
+                        )
                     y_offset -= 15
         for ubication, drones in self.drones_on_screen.items():
             if ubication in node_positions:
@@ -326,5 +332,4 @@ class GraphVisualizer(Visualizer):
                         )
                 else:
                     continue
-            # info_drones_str = ",".join(drones)
             pygame.draw.circle(surface, COLOR_DRONE, pos_dron, 20, 2)

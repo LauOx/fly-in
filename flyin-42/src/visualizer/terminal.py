@@ -41,7 +41,7 @@ class Palette:
         return cls.COLORS[color_name].rgb
 
 
-def colorize_line(line_to_print: list[str], the_graph: Graph) -> str:
+def colorize_line(line_to_print: str, the_graph: Graph) -> str:
     """Take the line to print from simulation() and apply ANSI color"""
     drone_moves: list[str] = line_to_print.split()
     colored_line: list[str] = []
@@ -49,7 +49,7 @@ def colorize_line(line_to_print: list[str], the_graph: Graph) -> str:
     for move in drone_moves:
         items: list[str] = move.split('-')
         if len(items) == 2:
-            zone_color: str = the_graph.zones[items[1]].color
+            zone_color: str | None = the_graph.zones[items[1]].color
             zone_color_ansi = Palette.get_ansi(zone_color)
             colored_move: str = (
                 items[0] + '-' + zone_color_ansi +
@@ -62,7 +62,7 @@ def colorize_line(line_to_print: list[str], the_graph: Graph) -> str:
     return " ".join(colored_line)
 
 
-def print_formated_line(line_to_print: list[str],
+def print_formated_line(line_to_print: str,
                         turns: int,
                         the_graph: Graph) -> None:
     """Print the line with color and format for display 'terminal'"""
@@ -100,7 +100,7 @@ def print_simulation_info(nb_drones: int, the_graph: Graph) -> None:
     print(f"{c_border}║{reset}{c_title}{header_text:^48}"
           f"{reset}{c_border}║{reset}")
     print(f"{c_border}╠{'═' * 30}╦{'═' * 17}╣{reset}")
-    metrics: list[tuple] = [
+    metrics: list[tuple[str, str]] = [
         ("Drones in simulation", str(nb_drones)),
         ("Total zones", str(total_zones)),
         ("Restricted zones count", str(rz_count))
